@@ -1,0 +1,169 @@
+(defpackage #:almighty-toki/t/creation
+  (:use #:cl #:lisp-unit2)
+  (:local-nicknames (#:at #:almighty-toki)
+                    (#:suite #:almighty-toki/t/suite)))
+
+(in-package #:almighty-toki/t/creation)
+
+;;; --- toki constructor ---
+
+(define-test toki-year-only ()
+  (let ((ts (at:toki 2025)))
+    (assert-eql 2025 (local-time:timestamp-year ts))
+    (assert-eql 1 (local-time:timestamp-month ts))
+    (assert-eql 1 (local-time:timestamp-day ts))
+    (assert-eql 0 (local-time:timestamp-hour ts))
+    (assert-eql 0 (local-time:timestamp-minute ts))
+    (assert-eql 0 (local-time:timestamp-second ts))))
+
+(define-test toki-year-month ()
+  (let ((ts (at:toki 2025 3)))
+    (assert-eql 2025 (local-time:timestamp-year ts))
+    (assert-eql 3 (local-time:timestamp-month ts))
+    (assert-eql 1 (local-time:timestamp-day ts))))
+
+(define-test toki-year-month-day ()
+  (let ((ts (at:toki 2025 3 13)))
+    (assert-eql 2025 (local-time:timestamp-year ts))
+    (assert-eql 3 (local-time:timestamp-month ts))
+    (assert-eql 13 (local-time:timestamp-day ts))))
+
+(define-test toki-with-time-components ()
+  (let ((ts (at:toki 2025 3 13 :hour 14 :minute 30 :second 45)))
+    (assert-eql 14 (local-time:timestamp-hour ts))
+    (assert-eql 30 (local-time:timestamp-minute ts))
+    (assert-eql 45 (local-time:timestamp-second ts))))
+
+(define-test toki-with-nsec ()
+  (let ((ts (at:toki 2025 3 13 :hour 14 :minute 30 :second 45 :nsec 123456789)))
+    (assert-eql 123456789 (local-time:nsec-of ts))))
+
+(define-test toki-with-timezone-string ()
+  (let ((ts (at:toki 2025 3 13 :hour 14 :minute 30 :timezone "Asia/Tokyo")))
+    (assert-true (typep ts 'local-time:timestamp))
+    ;; The timestamp represents a specific instant; verify it was created
+    ;; in Tokyo timezone by checking the decoded hour in that timezone
+    (let ((tz (local-time:find-timezone-by-location-name "Asia/Tokyo")))
+      (assert-eql 14 (local-time:timestamp-hour ts :timezone tz)))))
+
+(define-test toki-with-timezone-object ()
+  (let ((ts (at:toki 2025 3 13 :hour 12 :timezone local-time:+utc-zone+)))
+    (assert-eql 12 (local-time:timestamp-hour ts :timezone local-time:+utc-zone+))))
+
+;;; --- Type guarantee ---
+
+(define-test toki-returns-toki-type ()
+  (let ((ts (at:toki 2026 3)))
+    (assert-eql 'at:toki (type-of ts))
+    (assert-true (typep ts 'local-time:timestamp))))
+
+;;; --- local-time interop ---
+
+(define-test toki-local-time-interop ()
+  (let ((ts (at:toki 2025 3)))
+    (assert-eql 2025 (local-time:timestamp-year ts))))
+
+;;; --- Defaults ---
+
+(define-test toki-defaults ()
+  (let ((ts (at:toki 2025)))
+    (assert-eql 1 (local-time:timestamp-month ts))
+    (assert-eql 1 (local-time:timestamp-day ts))
+    (assert-eql 0 (local-time:timestamp-hour ts))
+    (assert-eql 0 (local-time:timestamp-minute ts))
+    (assert-eql 0 (local-time:timestamp-second ts))))
+
+;;; --- Edge cases ---
+
+(define-test toki-leap-year-valid ()
+  (let ((ts (at:toki 2024 2 29)))
+    (assert-eql 29 (local-time:timestamp-day ts))
+    (assert-eql 2 (local-time:timestamp-month ts))))
+
+(define-test toki-leap-year-invalid ()
+  (assert-error 'error (at:toki 2025 2 29)))
+
+(define-test toki-invalid-timezone ()
+  (assert-error 'error (at:toki 2025 3 13 :timezone "Fake/Zone")))
+
+;;; --- tomorrow ---
+
+(define-test tomorrow-basic ()
+  (suite:with-test-time ((at:toki 2025 3 13))
+    (let ((ts (at:tomorrow)))
+      (assert-eql 2025 (local-time:timestamp-year ts))
+      (assert-eql 3 (local-time:timestamp-month ts))
+      (assert-eql 14 (local-time:timestamp-day ts))
+      (assert-eql 0 (local-time:timestamp-hour ts)))))
+
+(define-test tomorrow-with-timezone ()
+  (suite:with-test-time ((at:toki 2025 3 13))
+    (let* ((ts (at:tomorrow :timezone "Asia/Tokyo"))
+           (tz (local-time:find-timezone-by-location-name "Asia/Tokyo")))
+      (assert-eql 14 (local-time:timestamp-day ts :timezone tz)))))
+
+(define-test tomorrow-year-boundary ()
+  (suite:with-test-time ((at:toki 2025 12 31))
+    (let ((ts (at:tomorrow)))
+      (assert-eql 2026 (local-time:timestamp-year ts))
+      (assert-eql 1 (local-time:timestamp-month ts))
+      (assert-eql 1 (local-time:timestamp-day ts)))))
+
+(define-test tomorrow-returns-toki-type ()
+  (suite:with-test-time ((at:toki 2025 3 13))
+    (assert-eql 'at:toki (type-of (at:tomorrow)))))
+
+;;; --- yesterday ---
+
+(define-test yesterday-basic ()
+  (suite:with-test-time ((at:toki 2025 3 13))
+    (let ((ts (at:yesterday)))
+      (assert-eql 2025 (local-time:timestamp-year ts))
+      (assert-eql 3 (local-time:timestamp-month ts))
+      (assert-eql 12 (local-time:timestamp-day ts)))))
+
+(define-test yesterday-with-timezone ()
+  (suite:with-test-time ((at:toki 2025 3 13 :hour 12 :timezone local-time:+utc-zone+))
+    (let* ((ts (at:yesterday :timezone "America/New_York"))
+           (tz (local-time:find-timezone-by-location-name "America/New_York")))
+      (assert-eql 12 (local-time:timestamp-day ts :timezone tz)))))
+
+(define-test yesterday-year-boundary ()
+  (suite:with-test-time ((at:toki 2025 1 1))
+    (let ((ts (at:yesterday)))
+      (assert-eql 2024 (local-time:timestamp-year ts))
+      (assert-eql 12 (local-time:timestamp-month ts))
+      (assert-eql 31 (local-time:timestamp-day ts)))))
+
+(define-test yesterday-returns-toki-type ()
+  (suite:with-test-time ((at:toki 2025 3 13))
+    (assert-eql 'at:toki (type-of (at:yesterday)))))
+
+;;; --- from-timestamp ---
+
+(define-test from-timestamp-epoch ()
+  (let ((ts (at:from-timestamp 0)))
+    (assert-eql 1970 (local-time:timestamp-year ts :timezone local-time:+utc-zone+))
+    (assert-eql 1 (local-time:timestamp-month ts :timezone local-time:+utc-zone+))
+    (assert-eql 1 (local-time:timestamp-day ts :timezone local-time:+utc-zone+))))
+
+(define-test from-timestamp-known-value ()
+  (let ((ts (at:from-timestamp 1710345600)))
+    (assert-true (typep ts 'local-time:timestamp))
+    (assert-eql 2024 (local-time:timestamp-year ts :timezone local-time:+utc-zone+))))
+
+(define-test from-timestamp-negative ()
+  (let ((ts (at:from-timestamp -86400)))
+    (assert-eql 1969 (local-time:timestamp-year ts :timezone local-time:+utc-zone+))
+    (assert-eql 12 (local-time:timestamp-month ts :timezone local-time:+utc-zone+))
+    (assert-eql 31 (local-time:timestamp-day ts :timezone local-time:+utc-zone+))))
+
+(define-test from-timestamp-with-timezone ()
+  (let* ((ts (at:from-timestamp 1710345600 :timezone "Europe/Berlin"))
+         (tz (local-time:find-timezone-by-location-name "Europe/Berlin")))
+    ;; Same instant, but can be decoded in Berlin timezone
+    (assert-true (typep ts 'local-time:timestamp))
+    (assert-eql 2024 (local-time:timestamp-year ts :timezone tz))))
+
+(define-test from-timestamp-returns-toki-type ()
+  (assert-eql 'at:toki (type-of (at:from-timestamp 0))))
