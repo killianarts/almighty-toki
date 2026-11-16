@@ -71,16 +71,6 @@
     (dolist (row ycal)
       (assert-eql 4 (length row)))))
 
-;;; --- leap-year-p ---
-
-(define-test leap-year-p-true ()
-  (assert-true (at:leap-year-p 2024))
-  (assert-true (at:leap-year-p 2000)))
-
-(define-test leap-year-p-false ()
-  (assert-false (at:leap-year-p 2025))
-  (assert-false (at:leap-year-p 1900)))
-
 ;;; --- format-month ---
 
 (define-test format-month-contains-header ()
@@ -92,6 +82,33 @@
   (let ((output (at:format-month 2025 3)))
     (assert-true (search "Mo" output))
     (assert-true (search "Su" output))))
+
+;;; --- weekday-names ---
+
+(define-test weekday-names-default-short-monday-first ()
+  (assert-equal '("Mo" "Tu" "We" "Th" "Fr" "Sa" "Su")
+                (at:weekday-names)))
+
+(define-test weekday-names-medium ()
+  (assert-equal '("Mon" "Tue" "Wed" "Thu" "Fri" "Sat" "Sun")
+                (at:weekday-names :style :medium)))
+
+(define-test weekday-names-long ()
+  (assert-equal '("Monday" "Tuesday" "Wednesday" "Thursday"
+                  "Friday" "Saturday" "Sunday")
+                (at:weekday-names :style :long)))
+
+(define-test weekday-names-sunday-first ()
+  (assert-equal '("Su" "Mo" "Tu" "We" "Th" "Fr" "Sa")
+                (at:weekday-names :firstweekday :sunday))
+  (assert-equal '("Sunday" "Monday" "Tuesday" "Wednesday"
+                  "Thursday" "Friday" "Saturday")
+                (at:weekday-names :firstweekday :sunday :style :long)))
+
+(define-test weekday-names-respects-special-variable ()
+  (let ((at:*first-weekday* :friday))
+    (assert-equal '("Fr" "Sa" "Su" "Mo" "Tu" "We" "Th")
+                  (at:weekday-names))))
 
 ;;; --- format-week-header ---
 

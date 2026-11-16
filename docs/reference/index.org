@@ -17,7 +17,7 @@ module.
 - [[file:properties.org][Properties]] --- =year=, =month=, =day=, =hour=, =minute=, =sec=, =day-of-week=, =day-name=, =to-unix=, =to-universal=, =earliest=, =latest=, =quarter=, =day-of-year=, =week-of-month=, =week-of-year=, =days-in-month-of=, =age=, =offset-seconds=, =dst?=, =average=
 - [[file:diff-human.org][Human Differences]] --- =diff-for-humans=
 - [[file:testing.org][Testing]] --- =with-frozen-time=, =with-time-travel=
-- [[file:calendar.org][Calendar]] --- =*first-weekday*=, =monthrange=, =month-calendar=, =year-calendar=, text/HTML output, iteration helpers
+- [[file:calendar.org][Calendar]] --- =*first-weekday*=, =monthrange=, =month-calendar=, =year-calendar=, =weekday-names=, text/HTML output, iteration helpers
 
 * Re-exported local-time Symbols
 

@@ -254,7 +254,7 @@
                 #:monthrange
                 #:month-calendar
                 #:year-calendar
-                #:leap-year-p
+                #:weekday-names
                 #:format-month
                 #:format-year
                 #:print-month
@@ -335,7 +335,8 @@
    #:diff-for-humans
    #:with-frozen-time #:with-time-travel
    #:*first-weekday* #:monthrange #:month-calendar #:year-calendar
-   #:leap-year-p #:format-month #:format-year #:print-month #:print-year
+   #:weekday-names
+   #:format-month #:format-year #:print-month #:print-year
    #:format-week-header #:format-month-html #:format-year-html
    #:iter-month-days #:iter-month-dates))
 

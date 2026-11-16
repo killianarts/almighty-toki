@@ -16,7 +16,7 @@
            #:monthrange
            #:month-calendar
            #:year-calendar
-           #:leap-year-p
+           #:weekday-names
            #:format-month
            #:format-year
            #:print-month
@@ -40,6 +40,9 @@
 
 (defvar +short-day-names-3+
   '("Mon" "Tue" "Wed" "Thu" "Fri" "Sat" "Sun"))
+
+(defvar +long-day-names+
+  '("Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday"))
 
 (defvar +long-month-names+
   '("" "January" "February" "March" "April" "May" "June"
@@ -71,12 +74,6 @@ Accepts either (weekday TIMESTAMP) or (weekday YEAR MONTH DAY)."
          (lt-dow (timestamp-day-of-week ts))
          (iso-dow (lt-dow-to-iso lt-dow)))
     (iso-to-relative iso-dow)))
-
-(defun leap-year-p (year)
-  "Return T if integer YEAR is a leap year."
-  (and (zerop (mod year 4))
-       (or (not (zerop (mod year 100)))
-           (zerop (mod year 400)))))
 
 (defun monthrange (year month &key (firstweekday *first-weekday*))
   "Return (values first-weekday-number days-in-month) for the given month.
@@ -110,16 +107,31 @@ WIDTH controls months per row (default 3)."
 
 ;;; --- Text formatting ---
 
+(defun weekday-names (&key (firstweekday *first-weekday*) (style :short))
+  "Return a list of 7 weekday name strings starting at FIRSTWEEKDAY.
+
+STYLE is one of:
+  :short  — \"Mo\" \"Tu\" … \"Su\"
+  :medium — \"Mon\" \"Tue\" … \"Sun\"
+  :long   — \"Monday\" \"Tuesday\" … \"Sunday\"
+
+FIRSTWEEKDAY defaults to *first-weekday* (:monday by default)."
+  (let* ((names (ecase style
+                  (:short +short-day-names-2+)
+                  (:medium +short-day-names-3+)
+                  (:long +long-day-names+)))
+         (offset (or (position firstweekday +weekday-keywords+)
+                     (error "Unknown weekday keyword: ~A" firstweekday))))
+    (append (nthcdr offset names) (subseq names 0 offset))))
+
 (defun rotated-day-names (column-width &optional (firstweekday *first-weekday*))
   "Return day name abbreviations rotated to start at firstweekday."
-  (let* ((names (if (>= column-width 3) +short-day-names-3+ +short-day-names-2+))
-         (offset (position firstweekday +weekday-keywords+)))
-    (append (nthcdr offset names) (subseq names 0 offset))))
+  (weekday-names :firstweekday firstweekday
+                 :style (if (>= column-width 3) :medium :short)))
 
 (defun format-week-header (&key (firstweekday *first-weekday*) (column-width 2))
   "Return the weekday header row string."
-  (let ((names (rotated-day-names column-width firstweekday)))
-    (format nil "~{~A~^ ~}" names)))
+  (format nil "~{~A~^ ~}" (rotated-day-names column-width firstweekday)))
 
 (defun format-month (year month &key (firstweekday *first-weekday*)
                                      (column-width 2) stream)

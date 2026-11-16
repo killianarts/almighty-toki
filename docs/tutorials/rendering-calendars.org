@@ -92,6 +92,17 @@ Or pass =:firstweekday= to individual functions:
 ;; Grid starts on Sunday
 #+end_src
 
+For custom UIs, get the ordered weekday labels as a list with =weekday-names=:
+
+#+begin_src lisp
+(weekday-names :style :short)   ; => ("Mo" "Tu" "We" "Th" "Fr" "Sa" "Su")
+(weekday-names :style :long)    ; => ("Monday" … "Sunday")
+
+(let ((*first-weekday* :sunday))
+  (weekday-names :style :medium))
+; => ("Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat")
+#+end_src
+
 * Step 4: HTML Calendars
 
 =format-month-html= returns an HTML table:

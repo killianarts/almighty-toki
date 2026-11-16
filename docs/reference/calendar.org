@@ -20,22 +20,6 @@ This variable only affects the calendar module. It does not change =start-of
   (month-calendar 2026 3))  ; Sunday-start grid
 #+end_src
 
-* leap-year-p [function]
-
-#+begin_example
-(leap-year-p year) => boolean
-#+end_example
-
-Returns =T= if integer =year= is a leap year. Synonym for =leap-year?= but
-accepts only integers (not timestamps).
-
-#+begin_src lisp
-(leap-year-p 2024) ; => T
-(leap-year-p 2025) ; => NIL
-(leap-year-p 2000) ; => T
-(leap-year-p 1900) ; => NIL
-#+end_src
-
 * monthrange [function]
 
 #+begin_example
@@ -88,6 +72,42 @@ Returns a list of rows, each containing =width= month-calendars. Default
 (length (first (year-calendar 2026))) ; => 3
 #+end_src
 
+* weekday-names [function]
+
+#+begin_example
+(weekday-names &key (firstweekday *first-weekday*) (style :short))
+  => list of 7 strings
+#+end_example
+
+Returns weekday name strings in week order, starting at =firstweekday=
+(default =*first-weekday*=).
+
+=style= controls the form of each name:
+
+| Style | Example |
+|-------+------------------|
+| =:short= (default) | ="Mo"=, ="Tu"=, … |
+| =:medium= | ="Mon"=, ="Tue"=, … |
+| =:long= | ="Monday"=, ="Tuesday"=, … |
+
+#+begin_src lisp
+(weekday-names)
+; => ("Mo" "Tu" "We" "Th" "Fr" "Sa" "Su")
+
+(weekday-names :style :medium)
+; => ("Mon" "Tue" "Wed" "Thu" "Fri" "Sat" "Sun")
+
+(weekday-names :style :long)
+; => ("Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday" "Sunday")
+
+(let ((*first-weekday* :sunday))
+  (weekday-names :style :long))
+; => ("Sunday" "Monday" "Tuesday" "Wednesday" "Thursday" "Friday" "Saturday")
+
+(weekday-names :firstweekday :sunday :style :short)
+; => ("Su" "Mo" "Tu" "We" "Th" "Fr" "Sa")
+#+end_src
+
 * format-week-header [function]
 
 #+begin_example
@@ -95,10 +115,11 @@ Returns a list of rows, each containing =width= month-calendars. Default
   => string
 #+end_example
 
-Returns the weekday abbreviation header row.
+Returns the weekday abbreviation header row as a single space-separated
+string. Built from =weekday-names=:
 
-- =column-width= 2: ="Mo Tu We Th Fr Sa Su"=
-- =column-width= 3: ="Mon Tue Wed Thu Fri Sat Sun"=
+- =column-width= 2: short style (="Mo Tu We Th Fr Sa Su"=)
+- =column-width= 3: medium style (="Mon Tue Wed Thu Fri Sat Sun"=)
 
 #+begin_src lisp
 (format-week-header) ; => "Mo Tu We Th Fr Sa Su"
