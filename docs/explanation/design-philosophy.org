@@ -20,26 +20,38 @@ provides.
 
 ** Drop-in enhancement, not replacement
 
-=almighty-toki= re-exports every public symbol from =local-time=. Users load one
-package and get both APIs. Every =local-time= function works on =toki= objects,
-and every =almighty-toki= function accepts =local-time:timestamp= objects.
+=almighty-toki= re-exports every public symbol from its inlined copy of
+=local-time= (package =almighty-toki/local-time=). Users load one package and
+get both APIs. Every =local-time= function works on =toki= objects, and every
+=almighty-toki= function accepts =almighty-toki/local-time:timestamp= objects.
 
-There is no migration cost. Code using =local-time= directly continues to work.
-New code can use whichever API is more convenient for the task.
+Migration cost is small but not zero: the inlined copy is a separate package
+from the upstream =local-time= system, so its =timestamp= class is a different
+class. Code that used =local-time= directly can switch to the =almighty-toki=
+package (or =almighty-toki/local-time=) and keep working; timestamps made by
+upstream =local-time= are not interchangeable with it.
 
 ** Immutable by convention
 
 All =almighty-toki= functions return new =toki= instances. None mutate their
-arguments. This is a convention, not an enforcement --- =local-time:timestamp=
+arguments. This is a convention, not an enforcement --- =almighty-toki/local-time:timestamp=
 slots have writers, so mutation is technically possible. The documentation and
 API design consistently discourage it.
 
-** Sole dependency on local-time
+** No dependencies beyond UIOP
 
-The only required dependency is =local-time= (vendored). No =alexandria=, no
-=serapeum=, no optional subsystems. Every dependency is a reason someone doesn't
-adopt your library. =almighty-toki= keeps the dependency tree as small as
-possible.
+=almighty-toki= requires nothing but UIOP, which ships with ASDF. No
+=alexandria=, no =serapeum=, no optional subsystems. Every dependency is a
+reason someone doesn't adopt your library. =almighty-toki= keeps the dependency
+tree as small as possible.
+
+The datetime core is =local-time=, inlined as =src/local-time.lisp= with its
+=zoneinfo/= database in the repository root. It is a fork carrying a fix for
+daylight-saving transitions that upstream has not accepted: after the last
+transition in a zone's table (2037 for most zones) the POSIX TZ rule in the
+file's footer is applied, so DST keeps alternating, and local mean time is used
+before a zone's first transition. =LICENSE-local-time= holds the original
+=local-time= license.
 
 ** One package per file
 
@@ -72,7 +84,7 @@ principle.
 Pendulum can parse strings like "next Friday" via =dateutil=. The Common Lisp
 ecosystem doesn't have a well-maintained equivalent. =chronicity= exists but is
 a port of Ruby's Chronic and is not actively maintained. Rather than ship an
-unreliable feature, =almighty-toki= leaves parsing to =local-time:parse-timestring=
+unreliable feature, =almighty-toki= leaves parsing to =almighty-toki/local-time:parse-timestring=
 and =parse-rfc3339-timestring=.
 
 * Pendulum Inspiration and Divergences
@@ -85,7 +97,7 @@ Key divergences:
 
 - *Subclass, not wrapper.* Pendulum's =DateTime= is a subclass of Python's
   =datetime.datetime=. =almighty-toki= initially considered a wrapper class but
-  chose subclassing (=toki= inherits from =local-time:timestamp=) to avoid
+  chose subclassing (=toki= inherits from =almighty-toki/local-time:timestamp=) to avoid
   writing delegation methods for ~80 =local-time= symbols. See
   [[file:toki-and-local-time.org][toki and local-time]] for the full rationale.
 

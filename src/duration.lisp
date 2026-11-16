@@ -2,7 +2,7 @@
   (:use #:cl)
   (:import-from #:almighty-toki/creation
                 #:ensure-toki)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:timestamp-difference
                 #:timestamp<)
   (:export #:duration
@@ -123,7 +123,7 @@ Returns an integer when possible (no fractional components), otherwise a double-
   "Compute the duration between two timestamps, or subtract a duration from a timestamp.
 When ABSOLUTE is T (default), always returns a positive duration."
   (etypecase t2
-    (local-time:timestamp
+    (almighty-toki/local-time:timestamp
      (let* ((diff (timestamp-difference t1 t2))
             (sign (if (and (not absolute) (timestamp< t1 t2)) -1 1))
             (abs-diff (abs diff))
@@ -143,15 +143,15 @@ When ABSOLUTE is T (default), always returns a positive duration."
 
 (defun toki+ (timestamp dur)
   "Add a duration to a timestamp, returning a new toki."
-  (let ((result (local-time:clone-timestamp timestamp)))
+  (let ((result (almighty-toki/local-time:clone-timestamp timestamp)))
     (macrolet ((offset-if (slot unit)
                  `(let ((v (,slot dur)))
                     (unless (zerop v)
-                      (setf result (local-time:timestamp+ result v ,unit))))))
+                      (setf result (almighty-toki/local-time:timestamp+ result v ,unit))))))
       (offset-if duration-years :year)
       (offset-if duration-months :month)
       (when (not (zerop (duration-weeks dur)))
-        (setf result (local-time:timestamp+ result (* 7 (duration-weeks dur)) :day)))
+        (setf result (almighty-toki/local-time:timestamp+ result (* 7 (duration-weeks dur)) :day)))
       (offset-if duration-days :day)
       (offset-if duration-hours :hour)
       (offset-if duration-minutes :minute)

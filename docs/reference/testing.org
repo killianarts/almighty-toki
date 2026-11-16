@@ -10,7 +10,7 @@
 #+end_example
 
 Freezes the clock at =timestamp= for the duration of =body=. All calls to
-=(local-time:now)= and =(local-time:today)= within =body= return the frozen
+=(almighty-toki/local-time:now)= and =(almighty-toki/local-time:today)= within =body= return the frozen
 time. The clock does not advance even across multiple calls.
 
 - =timestamp= (form evaluating to timestamp or toki) --- the frozen instant.

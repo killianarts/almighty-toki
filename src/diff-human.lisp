@@ -2,7 +2,7 @@
   (:use #:cl)
   (:import-from #:almighty-toki/creation
                 #:resolve-tz)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:now
                 #:timestamp-difference
                 #:timestamp<

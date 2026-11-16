@@ -2,7 +2,7 @@
   (:use #:cl)
   (:import-from #:almighty-toki/creation
                 #:resolve-tz)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:format-timestring
                 #:with-decoded-timestamp
                 #:+iso-8601-format+

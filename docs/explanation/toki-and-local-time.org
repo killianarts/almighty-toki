@@ -3,20 +3,20 @@
 
 * The Subclass Decision
 
-The original design considered wrapping =local-time:timestamp= in a CLOS class
+The original design considered wrapping =almighty-toki/local-time:timestamp= in a CLOS class
 with an extra timezone slot. Code review ([[file:../../FEEDBACK.md][FEEDBACK.md]]) identified the cost:
 =local-time= exports ~80 symbols, and every one would need a delegation method
 or accessor. Users who already know =local-time= would be unable to pass
 =almighty-toki= objects directly to =local-time= functions.
 
-The solution: make =toki= a subclass of =local-time:timestamp= with no extra
+The solution: make =toki= a subclass of =almighty-toki/local-time:timestamp= with no extra
 slots.
 
 #+begin_src lisp
-(defclass toki (local-time:timestamp) ())
+(defclass toki (almighty-toki/local-time:timestamp) ())
 #+end_src
 
-Because =local-time:timestamp= is a standard CLOS class (not a struct), CLOS
+Because =almighty-toki/local-time:timestamp= is a standard CLOS class (not a struct), CLOS
 subclassing works. All =local-time= generics dispatch on =toki= objects
 directly. No delegation, no wrappers.
 
@@ -29,7 +29,7 @@ their return type:
 
 #+begin_src lisp
 (type-of (toki 2026 3 15))    ; => TOKI
-(typep (toki 2026 3 15) 'local-time:timestamp) ; => T
+(typep (toki 2026 3 15) 'almighty-toki/local-time:timestamp) ; => T
 #+end_src
 
 This means:
@@ -38,9 +38,17 @@ This means:
 - =year=, =month=, =day=, etc. provide a consistent short-name accessor API. The underlying =timestamp-*= functions also work directly.
 - =toki==, =toki<=, =same-day?=, =before?=, etc. work across =toki= and =timestamp=.
 
+* The inlined local-time
+
+=almighty-toki= does not depend on the upstream =local-time= system. Its code
+is inlined as the package =almighty-toki/local-time=, so =toki= subclasses
+=almighty-toki/local-time:timestamp=, not =local-time:timestamp=. The two
+packages can be loaded in the same image without conflict, but their
+=timestamp= classes are unrelated. Convert at the boundary if you mix them.
+
 * ensure-toki
 
-When =almighty-toki= functions receive a =local-time:timestamp= that isn't
+When =almighty-toki= functions receive a =almighty-toki/local-time:timestamp= that isn't
 already a =toki=, they need to convert it. =ensure-toki= handles this:
 
 #+begin_src lisp

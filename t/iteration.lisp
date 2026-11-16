@@ -9,49 +9,49 @@
 (define-test span-year ()
   (multiple-value-bind (start end)
       (at:span (at:toki 2025 3 13) :year)
-    (assert-eql 2025 (local-time:timestamp-year start))
-    (assert-eql 1 (local-time:timestamp-month start))
-    (assert-eql 1 (local-time:timestamp-day start))
-    (assert-eql 2025 (local-time:timestamp-year end))
-    (assert-eql 12 (local-time:timestamp-month end))
-    (assert-eql 31 (local-time:timestamp-day end))))
+    (assert-eql 2025 (almighty-toki/local-time:timestamp-year start))
+    (assert-eql 1 (almighty-toki/local-time:timestamp-month start))
+    (assert-eql 1 (almighty-toki/local-time:timestamp-day start))
+    (assert-eql 2025 (almighty-toki/local-time:timestamp-year end))
+    (assert-eql 12 (almighty-toki/local-time:timestamp-month end))
+    (assert-eql 31 (almighty-toki/local-time:timestamp-day end))))
 
 (define-test span-month ()
   (multiple-value-bind (start end)
       (at:span (at:toki 2025 3 13) :month)
-    (assert-eql 3 (local-time:timestamp-month start))
-    (assert-eql 1 (local-time:timestamp-day start))
-    (assert-eql 3 (local-time:timestamp-month end))
-    (assert-eql 31 (local-time:timestamp-day end))))
+    (assert-eql 3 (almighty-toki/local-time:timestamp-month start))
+    (assert-eql 1 (almighty-toki/local-time:timestamp-day start))
+    (assert-eql 3 (almighty-toki/local-time:timestamp-month end))
+    (assert-eql 31 (almighty-toki/local-time:timestamp-day end))))
 
 (define-test span-week ()
   ;; March 13 2025 is Thursday, week should be Mon Mar 10 - Sun Mar 16
   (multiple-value-bind (start end)
       (at:span (at:toki 2025 3 13) :week)
-    (assert-eql 10 (local-time:timestamp-day start))
-    (assert-eql 16 (local-time:timestamp-day end))))
+    (assert-eql 10 (almighty-toki/local-time:timestamp-day start))
+    (assert-eql 16 (almighty-toki/local-time:timestamp-day end))))
 
 (define-test span-day ()
   (multiple-value-bind (start end)
       (at:span (at:toki 2025 3 13 :hour 14 :minute 30) :day)
-    (assert-eql 13 (local-time:timestamp-day start))
-    (assert-eql 0 (local-time:timestamp-hour start))
-    (assert-eql 13 (local-time:timestamp-day end))
-    (assert-eql 23 (local-time:timestamp-hour end))))
+    (assert-eql 13 (almighty-toki/local-time:timestamp-day start))
+    (assert-eql 0 (almighty-toki/local-time:timestamp-hour start))
+    (assert-eql 13 (almighty-toki/local-time:timestamp-day end))
+    (assert-eql 23 (almighty-toki/local-time:timestamp-hour end))))
 
 ;;; --- Convenience wrappers ---
 
 (define-test year-span-matches-span ()
   (multiple-value-bind (s1 e1) (at:span (at:toki 2025 3 13) :year)
     (multiple-value-bind (s2 e2) (at:year-span (at:toki 2025 3 13))
-      (assert-true (local-time:timestamp= s1 s2))
-      (assert-true (local-time:timestamp= e1 e2)))))
+      (assert-true (almighty-toki/local-time:timestamp= s1 s2))
+      (assert-true (almighty-toki/local-time:timestamp= e1 e2)))))
 
 (define-test month-span-matches-span ()
   (multiple-value-bind (s1 e1) (at:span (at:toki 2025 3 13) :month)
     (multiple-value-bind (s2 e2) (at:month-span (at:toki 2025 3 13))
-      (assert-true (local-time:timestamp= s1 s2))
-      (assert-true (local-time:timestamp= e1 e2)))))
+      (assert-true (almighty-toki/local-time:timestamp= s1 s2))
+      (assert-true (almighty-toki/local-time:timestamp= e1 e2)))))
 
 ;;; --- time-loop (exclusive by default) ---
 
@@ -65,13 +65,13 @@
 (define-test time-loop-collect ()
   (let ((days (at:time-loop for ts
                 from (at:toki 2025 3 10) to (at:toki 2025 3 13) by :days
-                collect (local-time:timestamp-day ts))))
+                collect (almighty-toki/local-time:timestamp-day ts))))
     (assert-equal '(10 11 12) days)))
 
 (define-test time-loop-step-by-2 ()
   (let ((days (at:time-loop for ts
                 from (at:toki 2025 3 10) to (at:toki 2025 3 16) by :days 2
-                collect (local-time:timestamp-day ts))))
+                collect (almighty-toki/local-time:timestamp-day ts))))
     (assert-equal '(10 12 14) days)))
 
 (define-test time-loop-by-hours ()
@@ -79,13 +79,13 @@
                  from (at:toki 2025 3 13 :hour 9)
                  to (at:toki 2025 3 13 :hour 12)
                  by :hours
-                 collect (local-time:timestamp-hour ts))))
+                 collect (almighty-toki/local-time:timestamp-hour ts))))
     (assert-equal '(9 10 11) hours)))
 
 (define-test time-loop-by-months ()
   (let ((months (at:time-loop for ts
                   from (at:toki 2025 1 1) to (at:toki 2025 4 1) by :months
-                  collect (local-time:timestamp-month ts))))
+                  collect (almighty-toki/local-time:timestamp-month ts))))
     (assert-equal '(1 2 3) months)))
 
 (define-test time-loop-in-span ()
@@ -98,15 +98,15 @@
   ;; Return the first day >= 15
   (let ((day (at:time-loop for ts
                from (at:toki 2025 3 10) to (at:toki 2025 3 20) by :days
-               when (>= (local-time:timestamp-day ts) 15)
-               return (local-time:timestamp-day ts))))
+               when (>= (almighty-toki/local-time:timestamp-day ts) 15)
+               return (almighty-toki/local-time:timestamp-day ts))))
     (assert-eql 15 day)))
 
 (define-test time-loop-filtering ()
   ;; Count only even days from 10 to 16 exclusive (10,11,12,13,14,15 -> even: 10,12,14)
   (let ((count (at:time-loop for ts
                  from (at:toki 2025 3 10) to (at:toki 2025 3 16) by :days
-                 when (evenp (local-time:timestamp-day ts))
+                 when (evenp (almighty-toki/local-time:timestamp-day ts))
                  count t)))
     (assert-eql 3 count)))
 
@@ -124,7 +124,7 @@
                  from (at:toki 2025 3 13 :hour 9)
                  to (at:toki 2025 3 13 :hour 12) :inclusive
                  by :hours
-                 collect (local-time:timestamp-hour ts))))
+                 collect (almighty-toki/local-time:timestamp-hour ts))))
     (assert-equal '(9 10 11 12) hours)))
 
 ;;; --- unbounded iteration ---
@@ -134,7 +134,7 @@
   (let ((days (at:time-loop for ts
                 from (at:toki 2025 3 1) by :days 14
                 repeat 5
-                collect (local-time:timestamp-day ts))))
+                collect (almighty-toki/local-time:timestamp-day ts))))
     (assert-equal '(1 15 29 12 26) (mapcar (lambda (d) d) days))
     (assert-eql 5 (length days))))
 
@@ -142,14 +142,14 @@
   ;; Step by month until we hit July
   (let ((months (at:time-loop for ts
                   from (at:toki 2025 3 1) by :months
-                  until (= (local-time:timestamp-month ts) 7)
-                  collect (local-time:timestamp-month ts))))
+                  until (= (almighty-toki/local-time:timestamp-month ts) 7)
+                  collect (almighty-toki/local-time:timestamp-month ts))))
     (assert-equal '(3 4 5 6) months)))
 
 (define-test time-loop-unbounded-return ()
   ;; Find first Monday after a given date
   (let ((day (at:time-loop for ts
                from (at:toki 2025 3 13) by :days
-               when (local-time:monday? ts)
-               return (local-time:timestamp-day ts))))
+               when (almighty-toki/local-time:monday? ts)
+               return (almighty-toki/local-time:timestamp-day ts))))
     (assert-eql 17 day)))

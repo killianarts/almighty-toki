@@ -3,7 +3,7 @@
   (:import-from #:almighty-toki/creation
                 #:ensure-toki
                 #:toki)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:*clock*
                 #:clock-now
                 #:clock-today
@@ -49,7 +49,7 @@ All calls to (now) and (today) will return the frozen time."
   (if (offset-clock-frozen-timestamp clock)
       (offset-clock-frozen-timestamp clock)
       (timestamp+ (clock-now (or (offset-clock-base-clock clock)
-                                 (make-instance 'local-time::clock)))
+                                 (make-instance 'almighty-toki/local-time::clock)))
                   (offset-clock-offset-seconds clock) :sec)))
 
 (defmethod clock-today ((clock offset-clock))

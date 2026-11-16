@@ -12,7 +12,7 @@
 
 Returns a new =toki= with the specified offsets added. Offsets are applied
 sequentially: years, months, weeks, days, hours, minutes, seconds. Wraps
-=local-time:adjust-timestamp= with =:offset= clauses.
+=almighty-toki/local-time:adjust-timestamp= with =:offset= clauses.
 
 Calendar-aware: adding 1 month to Jan 31 yields Feb 28 (or 29 in leap years).
 DST transitions are handled by =local-time=.
@@ -49,7 +49,7 @@ with negated values.
 #+end_example
 
 Returns a new =toki= with the specified fields replaced. Unspecified fields are
-preserved from the original timestamp. Wraps =local-time:adjust-timestamp= with
+preserved from the original timestamp. Wraps =almighty-toki/local-time:adjust-timestamp= with
 =:set= clauses.
 
 - =:timezone= (string or timezone) --- when provided, =adjust-timestamp= decodes

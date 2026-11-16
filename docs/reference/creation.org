@@ -6,16 +6,16 @@
 * toki [class]
 
 #+begin_example
-(defclass toki (local-time:timestamp) ())
+(defclass toki (almighty-toki/local-time:timestamp) ())
 #+end_example
 
-Subclass of =local-time:timestamp= with no extra slots. All =local-time=
+Subclass of =almighty-toki/local-time:timestamp= with no extra slots. All =local-time=
 generics work on =toki= objects. =toki= is both a class name and a constructor
 function name.
 
 #+begin_src lisp
 (type-of (toki 2026 3 15))                    ; => TOKI
-(typep (toki 2026 3 15) 'local-time:timestamp) ; => T
+(typep (toki 2026 3 15) 'almighty-toki/local-time:timestamp) ; => T
 #+end_src
 
 * toki [function]
@@ -113,10 +113,10 @@ Converts a Unix timestamp (seconds since 1970-01-01 00:00:00 UTC) to a =toki=.
 (ensure-toki timestamp) => toki
 #+end_example
 
-Converts a =local-time:timestamp= to a =toki= instance. Returns the argument
+Converts a =almighty-toki/local-time:timestamp= to a =toki= instance. Returns the argument
 unchanged if it is already a =toki=.
 
 #+begin_src lisp
-(ensure-toki (local-time:now)) ; => toki instance
+(ensure-toki (almighty-toki/local-time:now)) ; => toki instance
 (ensure-toki (toki 2026 3))   ; => same object (already toki)
 #+end_src

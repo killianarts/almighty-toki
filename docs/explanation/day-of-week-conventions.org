@@ -6,9 +6,9 @@
 =almighty-toki= involves three day-of-week numbering systems. Understanding
 which applies where prevents subtle bugs.
 
-** local-time: 0 = Sunday
+** almighty-toki/local-time: 0 = Sunday
 
-=local-time:timestamp-day-of-week= returns:
+=almighty-toki/local-time:timestamp-day-of-week= returns:
 
 | 0 | Sunday |
 | 1 | Monday |

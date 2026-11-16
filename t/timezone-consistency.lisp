@@ -95,10 +95,10 @@
     (let* ((ts (at:toki 2026 3 15 :hour 1))
            (start (at:start-of ts :day)))
       ;; Start of March 15 in Tokyo should be midnight March 15 JST
-      (assert-eql 15 (local-time:timestamp-day start
-                        :timezone (local-time:find-timezone-by-location-name "Asia/Tokyo")))
-      (assert-eql 0 (local-time:timestamp-hour start
-                       :timezone (local-time:find-timezone-by-location-name "Asia/Tokyo"))))))
+      (assert-eql 15 (almighty-toki/local-time:timestamp-day start
+                        :timezone (almighty-toki/local-time:find-timezone-by-location-name "Asia/Tokyo")))
+      (assert-eql 0 (almighty-toki/local-time:timestamp-hour start
+                       :timezone (almighty-toki/local-time:find-timezone-by-location-name "Asia/Tokyo"))))))
 
 (define-test start-of-week-respects-timezone ()
   ;; 2026-03-16 (Monday) at 01:00 JST = 2026-03-15 (Sunday) in UTC
@@ -106,8 +106,8 @@
     (let* ((ts (at:toki 2026 3 16 :hour 1))
            (start (at:start-of ts :week)))
       ;; In Tokyo, March 16 is Monday, so start of week is March 16 itself
-      (assert-eql 16 (local-time:timestamp-day start
-                        :timezone (local-time:find-timezone-by-location-name "Asia/Tokyo"))))))
+      (assert-eql 16 (almighty-toki/local-time:timestamp-day start
+                        :timezone (almighty-toki/local-time:find-timezone-by-location-name "Asia/Tokyo"))))))
 
 (define-test end-of-month-respects-timezone ()
   ;; April 1 01:00 JST = March 31 UTC
@@ -115,8 +115,8 @@
     (let* ((ts (at:toki 2026 4 1 :hour 1))
            (eom (at:end-of ts :month)))
       ;; End of April in Tokyo should be April 30
-      (assert-eql 30 (local-time:timestamp-day eom
-                        :timezone (local-time:find-timezone-by-location-name "Asia/Tokyo"))))))
+      (assert-eql 30 (almighty-toki/local-time:timestamp-day eom
+                        :timezone (almighty-toki/local-time:find-timezone-by-location-name "Asia/Tokyo"))))))
 
 ;;; --- Diff-for-humans ---
 

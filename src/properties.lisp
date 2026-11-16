@@ -3,7 +3,7 @@
   (:import-from #:almighty-toki/creation
                 #:ensure-toki
                 #:resolve-tz)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:now
                 #:timestamp-year
                 #:timestamp-month
@@ -50,11 +50,11 @@ Week 1 contains day 1. A new week starts each Monday."
   (let* ((tz (if timezone (resolve-tz timezone) *default-timezone*))
          (day (timestamp-day ts :timezone tz))
          ;; Find what day of week the 1st is
-         (first-of-month (local-time:encode-timestamp
+         (first-of-month (almighty-toki/local-time:encode-timestamp
                           0 0 0 0 1 (timestamp-month ts :timezone tz)
                           (timestamp-year ts :timezone tz)
                           :timezone tz))
-         (first-dow-lt (local-time:timestamp-day-of-week first-of-month :timezone tz))
+         (first-dow-lt (almighty-toki/local-time:timestamp-day-of-week first-of-month :timezone tz))
          (first-dow-iso (mod (1- first-dow-lt) 7)))
     (1+ (floor (+ day first-dow-iso -1) 7))))
 
@@ -75,7 +75,7 @@ Uses ISO 8601 week numbering: week 1 contains the first Thursday of the year."
       ((<= week 0) 52)  ; belongs to last week of previous year
       ((> week 52)
        ;; Check if it belongs to week 1 of next year
-       (let* ((jan1-next (local-time:encode-timestamp 0 0 0 0 1 1 (1+ year)
+       (let* ((jan1-next (almighty-toki/local-time:encode-timestamp 0 0 0 0 1 1 (1+ year)
                                                       :timezone tz))
               (jan1-dow-lt (timestamp-day-of-week jan1-next :timezone tz))
               (jan1-dow-iso (if (zerop jan1-dow-lt) 7 jan1-dow-lt)))

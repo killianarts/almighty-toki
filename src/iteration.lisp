@@ -67,13 +67,13 @@ All standard LOOP clauses work after the by clause."
       (let* ((cursor (gensym "CURSOR"))
              (end-var (gensym "END"))
              (step-form (if (eq lt-unit :week)
-                           `(local-time:timestamp+ ,cursor ,(* step 7) :day)
-                           `(local-time:timestamp+ ,cursor ,step ,lt-unit))))
+                           `(almighty-toki/local-time:timestamp+ ,cursor ,(* step 7) :day)
+                           `(almighty-toki/local-time:timestamp+ ,cursor ,step ,lt-unit))))
         (ecase range-type
           (:from-to
            (let ((comparator (if inclusive-p
-                                 'local-time:timestamp<=
-                                 'local-time:timestamp<)))
+                                 'almighty-toki/local-time:timestamp<=
+                                 'almighty-toki/local-time:timestamp<)))
              `(loop with ,cursor = ,start-form
                     with ,end-var = ,end-form
                     while (,comparator ,cursor ,end-var)
@@ -87,8 +87,8 @@ All standard LOOP clauses work after the by clause."
                   do (setf ,cursor ,step-form)))
           (:in
            (let ((comparator (if inclusive-p
-                                 'local-time:timestamp<=
-                                 'local-time:timestamp<)))
+                                 'almighty-toki/local-time:timestamp<=
+                                 'almighty-toki/local-time:timestamp<)))
              `(multiple-value-bind (,cursor ,end-var) ,start-form
                 (loop while (,comparator ,cursor ,end-var)
                       for ,var = (ensure-toki ,cursor)

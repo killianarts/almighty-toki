@@ -2,7 +2,7 @@
   (:nicknames #:at)
   (:use #:cl)
   ;; Re-export all local-time symbols
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:*clock*
                 #:*default-timezone*
                 #:+asctime-format+

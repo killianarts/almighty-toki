@@ -6,8 +6,9 @@
   :license "MIT"
   :pathname "src"
   :serial t
-  :depends-on ("local-time")
-  :components ((:file "creation")
+  :depends-on ("uiop")
+  :components ((:file "local-time")
+               (:file "creation")
                (:file "timezone")
                (:file "arithmetic")
                (:file "duration")
@@ -23,11 +24,19 @@
   :in-order-to ((test-op (test-op "almighty-toki/tests"))))
 
 (defsystem "almighty-toki/tests"
-  :depends-on (:almighty-toki :lisp-unit2)
+  :depends-on (:almighty-toki :lisp-unit2 :fiasco :alexandria)
   :components ((:module "t"
                 :serial t
                 :components
-                ((:file "suite")
+                ((:module "local-time"
+                  :serial t
+                  :components ((:file "package")
+                               (:file "simple")
+                               (:file "comparison")
+                               (:file "formatting")
+                               (:file "parsing")
+                               (:file "timezone")))
+                 (:file "suite")
                  (:file "creation")
                  (:file "timezone")
                  (:file "arithmetic")
@@ -42,6 +51,8 @@
                  (:file "calendar")
                  (:file "timezone-consistency"))))
   :perform (test-op (o s)
+                    (uiop:symbol-call :fiasco :run-package-tests
+                                      :package :almighty-toki/t/local-time)
                     (uiop:symbol-call :lisp-unit2 :run-tests
                                       :package :almighty-toki/t/creation)
                     (uiop:symbol-call :lisp-unit2 :run-tests

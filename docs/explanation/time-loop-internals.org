@@ -19,8 +19,8 @@ boilerplate:
 #+begin_src lisp
 (loop with start = (toki 2026 3 1)
       with end = (toki 2026 3 31)
-      for ts = start then (local-time:timestamp+ ts 1 :day)
-      while (local-time:timestamp< ts end)
+      for ts = start then (almighty-toki/local-time:timestamp+ ts 1 :day)
+      while (almighty-toki/local-time:timestamp< ts end)
       collect ts)
 #+end_src
 
@@ -41,8 +41,8 @@ what each syntax variant expands to:
 ;; Expands to approximately:
 (loop with #:start = (toki 2026 3 1)
       with #:end = (toki 2026 3 5)
-      for d = #:start then (local-time:timestamp+ d 1 :day)
-      while (local-time:timestamp< d #:end)
+      for d = #:start then (almighty-toki/local-time:timestamp+ d 1 :day)
+      while (almighty-toki/local-time:timestamp< d #:end)
       collect (to-date d))
 #+end_src
 
@@ -56,8 +56,8 @@ what each syntax variant expands to:
 ;; Expands to approximately:
 (loop with #:start = (toki 2026 3 1)
       with #:end = (toki 2026 3 5)
-      for d = #:start then (local-time:timestamp+ d 1 :day)
-      while (local-time:timestamp<= d #:end)
+      for d = #:start then (almighty-toki/local-time:timestamp+ d 1 :day)
+      while (almighty-toki/local-time:timestamp<= d #:end)
       collect (to-date d))
 #+end_src
 
@@ -72,8 +72,8 @@ The only difference is =timestamp<= instead of =timestamp<=.
 
 ;; Expands to approximately:
 (loop with (#:start #:end) = (multiple-value-list (month-span (toki 2026 3)))
-      for d = #:start then (local-time:timestamp+ d 1 :day)
-      while (local-time:timestamp<= d #:end)
+      for d = #:start then (almighty-toki/local-time:timestamp+ d 1 :day)
+      while (almighty-toki/local-time:timestamp<= d #:end)
       count t)
 #+end_src
 
@@ -88,7 +88,7 @@ The =in= form is always inclusive because spans include their endpoints.
   collect (to-date d))
 
 ;; Expands to approximately:
-(loop for d = (toki 2026 3 1) then (local-time:timestamp+ d 1 :day)
+(loop for d = (toki 2026 3 1) then (almighty-toki/local-time:timestamp+ d 1 :day)
       repeat 5
       collect (to-date d))
 #+end_src
@@ -117,7 +117,7 @@ The macro doesn't interpret these clauses --- it passes them through to =loop=.
 * Unit Normalization
 
 =time-loop= normalizes plural unit keywords to the singular form that
-=local-time:timestamp+= expects:
+=almighty-toki/local-time:timestamp+= expects:
 
 | Input | Normalized to |
 |----------+---------------|
@@ -131,7 +131,7 @@ The macro doesn't interpret these clauses --- it passes them through to =loop=.
 
 * :weeks as 7 Days
 
-=local-time:timestamp+= doesn't support a =:week= unit. =time-loop= translates
+=almighty-toki/local-time:timestamp+= doesn't support a =:week= unit. =time-loop= translates
 =:weeks= (or =:week=) into stepping by 7 days:
 
 #+begin_src lisp

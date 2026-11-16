@@ -55,7 +55,7 @@ formatting functions is simpler than =in-timezone=.
 (with-timezone (tz) &body body) => results of body
 #+end_example
 
-Binds =local-time:*default-timezone*= to =tz= for the duration of =body=. All
+Binds =almighty-toki/local-time:*default-timezone*= to =tz= for the duration of =body=. All
 timestamp creation, decoding, and formatting within =body= uses the specified
 timezone by default.
 

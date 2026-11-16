@@ -3,7 +3,7 @@
   (:import-from #:almighty-toki/creation
                 #:ensure-toki
                 #:toki)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:timestamp
                 #:timestamp-day-of-week
                 #:timestamp-year

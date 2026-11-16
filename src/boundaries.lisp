@@ -3,7 +3,7 @@
   (:import-from #:almighty-toki/creation
                 #:ensure-toki
                 #:resolve-tz)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:timestamp+
                 #:timestamp-
                 #:timestamp-day-of-week
@@ -27,7 +27,7 @@
 (in-package #:almighty-toki/boundaries)
 
 ;;; Day-of-week mapping
-;;; local-time: 0=Sunday, 1=Monday, ..., 6=Saturday
+;;; almighty-toki/local-time: 0=Sunday, 1=Monday, ..., 6=Saturday
 ;;; ISO (our convention): 0=Monday, 1=Tuesday, ..., 6=Sunday
 
 (defun lt-dow-to-iso (lt-dow)
@@ -260,7 +260,7 @@ N can be negative: -1 means last, -2 means second-to-last, etc."
         ;; Count forward
         (let ((cursor period-start)
               (count 0))
-          (loop while (local-time:timestamp<= cursor period-end)
+          (loop while (almighty-toki/local-time:timestamp<= cursor period-end)
                 do (when (= (lt-dow-to-iso (timestamp-day-of-week cursor :timezone tz))
                             target-iso)
                      (incf count)
@@ -277,7 +277,7 @@ N can be negative: -1 means last, -2 means second-to-last, etc."
                          (:timezone tz)
                          (:set :hour 0) (:set :minute 0)
                          (:set :sec 0) (:set :nsec 0)))
-          (loop while (local-time:timestamp>= cursor period-start)
+          (loop while (almighty-toki/local-time:timestamp>= cursor period-start)
                 do (when (= (lt-dow-to-iso (timestamp-day-of-week cursor :timezone tz))
                             target-iso)
                      (incf count)

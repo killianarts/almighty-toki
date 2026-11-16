@@ -83,7 +83,7 @@ Shortcut functions cover the most common output formats:
   (to-rfc1123 ts)) ; => "Sun, 15 Mar 2026 14:30:00 +0000"
 #+end_src
 
-For custom formats, use =local-time:format-timestring= directly with format
+For custom formats, use =almighty-toki/local-time:format-timestring= directly with format
 lists.
 ** TODO Add token formatting.
 

@@ -116,18 +116,18 @@
 
 (define-test average-midpoint ()
   (let ((result (at:average (at:toki 2025 3 10) (at:toki 2025 3 20))))
-    (assert-eql 15 (local-time:timestamp-day result))
-    (assert-eql 0 (local-time:timestamp-hour result))))
+    (assert-eql 15 (almighty-toki/local-time:timestamp-day result))
+    (assert-eql 0 (almighty-toki/local-time:timestamp-hour result))))
 
 (define-test average-same-timestamp ()
   (let* ((ts (at:toki 2025 3 13))
          (result (at:average ts ts)))
-    (assert-true (local-time:timestamp= ts result))))
+    (assert-true (almighty-toki/local-time:timestamp= ts result))))
 
 (define-test average-with-time ()
   (let ((result (at:average (at:toki 2025 3 13 :hour 10)
                             (at:toki 2025 3 13 :hour 14))))
-    (assert-eql 12 (local-time:timestamp-hour result))))
+    (assert-eql 12 (almighty-toki/local-time:timestamp-hour result))))
 
 ;;; --- century / decade / millennium ---
 
@@ -167,7 +167,7 @@
          (mar (at:toki 2026 3 15))
          (dec (at:toki 2026 12 31))
          (result (at:earliest jan mar dec)))
-    (assert-true (local-time:timestamp= jan result))
+    (assert-true (almighty-toki/local-time:timestamp= jan result))
     (assert-true (typep result 'at:toki))))
 
 (define-test latest-basic ()
@@ -175,15 +175,15 @@
          (mar (at:toki 2026 3 15))
          (dec (at:toki 2026 12 31))
          (result (at:latest jan mar dec)))
-    (assert-true (local-time:timestamp= dec result))
+    (assert-true (almighty-toki/local-time:timestamp= dec result))
     (assert-true (typep result 'at:toki))))
 
 (define-test earliest-single ()
   (let* ((ts (at:toki 2026 3 15))
          (result (at:earliest ts)))
-    (assert-true (local-time:timestamp= ts result))))
+    (assert-true (almighty-toki/local-time:timestamp= ts result))))
 
 (define-test latest-single ()
   (let* ((ts (at:toki 2026 3 15))
          (result (at:latest ts)))
-    (assert-true (local-time:timestamp= ts result))))
+    (assert-true (almighty-toki/local-time:timestamp= ts result))))

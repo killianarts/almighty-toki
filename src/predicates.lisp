@@ -2,7 +2,7 @@
   (:use #:cl)
   (:import-from #:almighty-toki/creation
                 #:resolve-tz)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:now
                 #:today
                 #:timestamp<
@@ -54,11 +54,11 @@
 
 (defun yesterday? (ts)
   "Return T if TS falls on yesterday's date."
-  (same-date-p ts (local-time:timestamp- (today) 1 :day)))
+  (same-date-p ts (almighty-toki/local-time:timestamp- (today) 1 :day)))
 
 (defun tomorrow? (ts)
   "Return T if TS falls on tomorrow's date."
-  (same-date-p ts (local-time:timestamp+ (today) 1 :day)))
+  (same-date-p ts (almighty-toki/local-time:timestamp+ (today) 1 :day)))
 
 (defun past? (ts)
   "Return T if TS is before now."
@@ -78,7 +78,7 @@
   "Return T if THING (integer year or timestamp) represents a leap year."
   (etypecase thing
     (integer (leap-year-integer-p thing))
-    (local-time:timestamp
+    (almighty-toki/local-time:timestamp
      (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
        (leap-year-integer-p (timestamp-year thing :timezone tz))))))
 
@@ -86,7 +86,7 @@
   "Return T if TS falls on a Saturday or Sunday."
   (let* ((tz (if timezone (resolve-tz timezone) *default-timezone*))
          (dow (timestamp-day-of-week ts :timezone tz)))
-    (or (= dow 0) (= dow 6))))  ; local-time: 0=Sunday, 6=Saturday
+    (or (= dow 0) (= dow 6))))  ; almighty-toki/local-time: 0=Sunday, 6=Saturday
 
 (defun same-day? (ts1 ts2)
   "Return T if TS1 and TS2 fall on the same calendar date."

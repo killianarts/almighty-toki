@@ -3,7 +3,7 @@
   (:import-from #:almighty-toki/creation
                 #:ensure-toki
                 #:resolve-tz)
-  (:import-from #:local-time
+  (:import-from #:almighty-toki/local-time
                 #:timestamp+
                 #:timestamp-
                 #:clone-timestamp
@@ -51,4 +51,4 @@
     (when hour   (push `(:set :hour ,hour) clauses))
     (when minute (push `(:set :minute ,minute) clauses))
     (when second (push `(:set :sec ,second) clauses))
-    `(ensure-toki (local-time:adjust-timestamp ,ts ,@(nreverse clauses)))))
+    `(ensure-toki (almighty-toki/local-time:adjust-timestamp ,ts ,@(nreverse clauses)))))

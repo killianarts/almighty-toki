@@ -59,9 +59,9 @@
   (let* ((ts (at:toki 2025 1 1))
          (d (at:duration :months 2 :days 14))
          (result (at:toki+ ts d)))
-    (assert-true (typep result 'local-time:timestamp))
-    (assert-eql 3 (local-time:timestamp-month result))
-    (assert-eql 15 (local-time:timestamp-day result))))
+    (assert-true (typep result 'almighty-toki/local-time:timestamp))
+    (assert-eql 3 (almighty-toki/local-time:timestamp-month result))
+    (assert-eql 15 (almighty-toki/local-time:timestamp-day result))))
 
 (define-test toki+-returns-toki-type ()
   (let ((result (at:toki+ (at:toki 2025 3 13) (at:duration :days 1))))
