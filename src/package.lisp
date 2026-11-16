@@ -1,3 +1,17 @@
+;;; Symbols that were once :export'ed without :import-from (home package symbols).
+;;; Unintern them before redefining so import-from from subpackages does not
+;;; name-conflict on reload.
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (let ((pkg (find-package '#:almighty-toki)))
+    (when pkg
+      (dolist (name '("YEAR" "MONTH" "DAY" "HOUR" "MINUTE" "SEC"
+                      "DAY-OF-WEEK" "DAY-NAME" "MILLISECOND" "MICROSECOND"
+                      "CENTURY" "DECADE" "MILLENNIUM"
+                      "TO-UNIX" "TO-UNIVERSAL" "EARLIEST" "LATEST"))
+        (let ((sym (find-symbol name pkg)))
+          (when (and sym (eq (symbol-package sym) pkg))
+            (unintern sym pkg)))))))
+
 (defpackage #:almighty-toki
   (:nicknames #:at)
   (:use #:cl)
@@ -201,6 +215,23 @@
                 #:to-rfc1123)
   ;; Re-export property symbols
   (:import-from #:almighty-toki/properties
+                #:year
+                #:month
+                #:day
+                #:hour
+                #:minute
+                #:sec
+                #:day-of-week
+                #:day-name
+                #:millisecond
+                #:microsecond
+                #:century
+                #:decade
+                #:millennium
+                #:to-unix
+                #:to-universal
+                #:earliest
+                #:latest
                 #:quarter
                 #:day-of-year
                 #:week-of-month

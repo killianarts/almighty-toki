@@ -9,15 +9,42 @@
                 #:timestamp-month
                 #:timestamp-day
                 #:timestamp-hour
+                #:timestamp-minute
+                #:timestamp-second
+                #:timestamp-millisecond
+                #:timestamp-microsecond
+                #:timestamp-century
+                #:timestamp-decade
+                #:timestamp-millennium
                 #:timestamp-day-of-week
                 #:timestamp-subtimezone
                 #:timestamp-to-unix
+                #:timestamp-to-universal
+                #:timestamp-minimum
+                #:timestamp-maximum
                 #:unix-to-timestamp
                 #:timestamp-whole-year-difference
                 #:days-in-month
                 #:*default-timezone*
-                #:+utc-zone+)
-  (:export #:quarter
+                #:+day-names+)
+  (:export #:year
+           #:month
+           #:day
+           #:hour
+           #:minute
+           #:sec
+           #:day-of-week
+           #:day-name
+           #:millisecond
+           #:microsecond
+           #:century
+           #:decade
+           #:millennium
+           #:to-unix
+           #:to-universal
+           #:earliest
+           #:latest
+           #:quarter
            #:day-of-year
            #:week-of-month
            #:week-of-year
@@ -28,6 +55,96 @@
            #:average))
 
 (in-package #:almighty-toki/properties)
+
+;;; --- Short field accessors ---
+
+(defun year (ts &key timezone)
+  "Return the calendar year of TS."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-year ts :timezone tz)))
+
+(defun month (ts &key timezone)
+  "Return the calendar month of TS (1-12)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-month ts :timezone tz)))
+
+(defun day (ts &key timezone)
+  "Return the day of the month of TS (1-31)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-day ts :timezone tz)))
+
+(defun hour (ts &key timezone)
+  "Return the hour of TS (0-23)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-hour ts :timezone tz)))
+
+(defun minute (ts &key timezone)
+  "Return the minute of TS (0-59)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-minute ts :timezone tz)))
+
+(defun sec (ts &key timezone)
+  "Return the second of TS (0-59)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-second ts :timezone tz)))
+
+(defun day-of-week (ts &key timezone)
+  "Return the ISO day of week for TS (0=Monday, 6=Sunday).
+Unlike almighty-toki/local-time:timestamp-day-of-week, which uses 0=Sunday."
+  (let* ((tz (if timezone (resolve-tz timezone) *default-timezone*))
+         (lt-dow (timestamp-day-of-week ts :timezone tz)))
+    (mod (1- lt-dow) 7)))
+
+(defun day-name (ts &key timezone)
+  "Return the English weekday name for TS (e.g. \"Monday\")."
+  (let* ((tz (if timezone (resolve-tz timezone) *default-timezone*))
+         (lt-dow (timestamp-day-of-week ts :timezone tz)))
+    (aref +day-names+ lt-dow)))
+
+(defun millisecond (ts)
+  "Return the millisecond component of TS (0-999)."
+  (timestamp-millisecond ts))
+
+(defun microsecond (ts)
+  "Return the microsecond component of TS (0-999999)."
+  (timestamp-microsecond ts))
+
+(defun century (ts &key timezone)
+  "Return the ordinal century of TS (e.g. 21 for 2026)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-century ts :timezone tz)))
+
+(defun decade (ts &key timezone)
+  "Return the cardinal decade of TS (e.g. 202 for 2026)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-decade ts :timezone tz)))
+
+(defun millennium (ts &key timezone)
+  "Return the ordinal millennium of TS (e.g. 3 for 2026)."
+  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+    (timestamp-millennium ts :timezone tz)))
+
+;;; --- Conversions ---
+
+(defun to-unix (ts)
+  "Return seconds since the Unix epoch (1970-01-01 00:00:00 UTC)."
+  (timestamp-to-unix ts))
+
+(defun to-universal (ts)
+  "Return seconds since the universal time epoch (1900-01-01 00:00:00 UTC)."
+  (timestamp-to-universal ts))
+
+;;; --- Min/Max ---
+
+(defun earliest (&rest timestamps)
+  "Return the earliest (minimum) of TIMESTAMPS as a toki."
+  (ensure-toki (apply #'timestamp-minimum timestamps)))
+
+(defun latest (&rest timestamps)
+  "Return the latest (maximum) of TIMESTAMPS as a toki."
+  (ensure-toki (apply #'timestamp-maximum timestamps)))
+
+;;; --- Derived properties ---
 
 (defun quarter (ts &key timezone)
   "Return which quarter of the year TS falls in (1-4)."
