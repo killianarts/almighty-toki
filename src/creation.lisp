@@ -55,13 +55,16 @@ functionality with no extra slots."))
         (or (almighty-toki/local-time:find-timezone-by-location-name tz)
             (error "Unknown timezone: ~A" tz)))))))
 
-(defun toki (year &optional (month 1) (day 1)
-             &key (hour 0) (minute 0) (second 0) (nsec 0) timezone)
+(defun toki (year &optional (month 1) (day 1) &rest keys)
   "Create a toki timestamp. Year is required; month and day default to 1,
-time components default to 0."
-  (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
-    (ensure-toki
-     (encode-timestamp nsec second minute hour day month year :timezone tz))))
+time components default to 0.
+Keyword arguments: :hour :minute :second :nsec :timezone."
+  ;; &rest + destructuring-bind avoids mixing &optional and &key (SBCL style-warning).
+  (destructuring-bind (&key (hour 0) (minute 0) (second 0) (nsec 0) timezone)
+      keys
+    (let ((tz (if timezone (resolve-tz timezone) *default-timezone*)))
+      (ensure-toki
+       (encode-timestamp nsec second minute hour day month year :timezone tz)))))
 
 (defun today (&key timezone)
   "Return midnight of today as a toki, timezone-aware."

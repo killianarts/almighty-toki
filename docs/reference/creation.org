@@ -39,6 +39,11 @@ Creates a =toki= timestamp.
   timezone for encoding. Strings are resolved via
   =find-timezone-by-location-name=.
 
+These are the only accepted keywords; any other keyword signals an error.
+(The lambda list takes the keywords as a rest list and destructures them, so
+that it can combine optional =month= and =day= with keywords without an
+SBCL style-warning.)
+
 Signals an error for invalid dates (e.g., February 29 in a non-leap year).
 
 =almighty-toki= sets =*default-timezone*= to UTC on load, so all =toki= objects

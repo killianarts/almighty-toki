@@ -72,6 +72,14 @@ Datetime-aware iteration macro. Expands into a standard CL =loop= form with
 timestamp stepping via =almighty-toki/local-time:timestamp+=. All standard =loop= clauses
 work in the body.
 
+The word after =time-loop= must be =for= (compared case-insensitively, in any
+package). Anything else signals an error at macroexpansion time:
+
+#+begin_src lisp
+(time-loop while ...)
+; error: time-loop: expected FOR after TIME-LOOP, got WHILE
+#+end_src
+
 ** Syntax Forms
 
 *** From/To (exclusive end, default)

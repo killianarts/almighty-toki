@@ -153,3 +153,10 @@
                when (almighty-toki/local-time:monday? ts)
                return (almighty-toki/local-time:timestamp-day ts))))
     (assert-eql 17 day)))
+
+(define-test time-loop-requires-for ()
+  ;; The word after TIME-LOOP must be FOR; anything else is a clear error
+  ;; rather than a confusing LOOP failure.
+  (assert-error 'error
+                (macroexpand-1 '(at:time-loop foo ts from (at:toki 2025 3 1)
+                                 to (at:toki 2025 3 5) by :days collect ts))))

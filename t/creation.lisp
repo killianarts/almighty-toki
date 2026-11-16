@@ -86,6 +86,9 @@
 (define-test toki-invalid-timezone ()
   (assert-error 'error (at:toki 2025 3 13 :timezone "Fake/Zone")))
 
+(define-test toki-unknown-keyword-signals-error ()
+  (assert-error 'error (at:toki 2025 3 13 :bogus 1)))
+
 ;;; --- tomorrow ---
 
 (define-test tomorrow-basic ()

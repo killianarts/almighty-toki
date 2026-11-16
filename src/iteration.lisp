@@ -60,6 +60,8 @@ End is exclusive by default. Use :inclusive after the end form to include it.
 Unbounded loops must terminate via loop clauses (repeat, until, while, return, etc.).
 All standard LOOP clauses work after the by clause."
   (declare (ignore whole-form))
+  (unless (and (symbolp for) (string-equal for "FOR"))
+    (error "time-loop: expected FOR after TIME-LOOP, got ~S" for))
   (multiple-value-bind (range-type start-form end-form inclusive-p by-and-body)
       (parse-range-spec rest)
     (multiple-value-bind (lt-unit step body-clauses)
